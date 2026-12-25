@@ -4,6 +4,7 @@ export const ORIGIN = 'https://www.amirait.com';
 export const nav = [
   { label: 'About', href: '#about' },
   { label: 'Services', href: '#services' },
+  { label: 'Work', href: '#work' },
   { label: 'Process', href: '#process' },
   { label: 'Reviews', href: '#reviews' },
   { label: 'Contact', href: '#contact' },
@@ -88,4 +89,83 @@ export const policies = [
   { label: 'Terms and conditions', href: `${ORIGIN}/terms-conditions` },
   { label: 'Refund policy', href: `${ORIGIN}/refund-policy` },
   { label: 'Delivery and shipping', href: `${ORIGIN}/delivery-and-shipping-policy` },
+];
+
+// Portfolio pieces published on amirait.com/portfolio, grouped by the client named in each artwork.
+export const work = [
+  {
+    client: 'Khadak Singh Da Dhaba',
+    sector: 'Restaurant, Greater Noida',
+    made: 'Festival offers and menu campaigns for social media',
+    logo: { src: '/clients/khadak-singh.webp', w: 266, h: 200 },
+    img: { src: '/work/khadak-raksha-bandhan.webp', w: 1100, h: 1100, alt: 'Raksha Bandhan offer poster for Khadak Singh Da Dhaba with 25% off orders above ₹499' },
+    back: { src: '/work/khadak-combo-platter.webp', w: 1100, h: 1100 },
+    tilt: -3,
+  },
+  {
+    client: 'Kedari Adventure',
+    sector: 'Trek and tour operator, Ukhimath',
+    made: 'Tour package artwork for the Kedarnath route',
+    logo: { src: '/clients/kedari-adventure.webp', w: 200, h: 200 },
+    img: { src: '/work/kedari-kedarnath.webp', w: 810, h: 810, alt: 'Kedarnath Temple tour package poster for Kedari Adventure with Tungnath, Rishikesh and Manali photos' },
+    tilt: 2.5,
+  },
+  {
+    client: 'Tehri Adventure Watersports',
+    sector: 'Water sports, Tehri Lake',
+    made: 'Booking campaign for lakeside adventures',
+    img: { src: '/work/tehri-watersports.webp', w: 1100, h: 922, alt: 'Get ready for a bumpy splashy adventure poster showing Tehri Lake floating huts' },
+    tilt: -1.5,
+  },
+  {
+    client: 'Yoga Talk',
+    sector: 'Yoga studio and retreats',
+    made: 'Event and retreat posters',
+    logo: { src: '/clients/yogatalk.webp', w: 219, h: 58 },
+    img: { src: '/work/yogatalk-inner-peace.webp', w: 1100, h: 1556, alt: 'Discover inner peace in India retreat poster for Yoga Talk featuring the Taj Mahal' },
+    back: { src: '/work/yogatalk-event.webp', w: 1100, h: 1556 },
+    tilt: 3,
+  },
+  {
+    client: 'Himachal Harmony Tours',
+    sector: 'Tour operator, Himachal Pradesh',
+    made: 'Package promotion for a 6 night tour',
+    logo: { src: '/clients/himachal-harmony.webp', w: 198, h: 200 },
+    img: { src: '/work/himachal-harmony-tour.webp', w: 1100, h: 1100, alt: 'Tour and travel to Himachal poster, 6 nights 7 days from ₹12,999' },
+    tilt: -2.5,
+  },
+  {
+    client: 'Mountain Hikes India',
+    sector: 'Trekking company',
+    made: 'Seasonal adventure campaign',
+    logo: { src: '/clients/mountain-hikes-india.webp', w: 514, h: 200 },
+    img: { src: '/work/mountain-hikes-adventure.webp', w: 1100, h: 1100, alt: 'Let’s go adventure poster for Mountain Hikes India with trekkers in the Himalayas' },
+    tilt: 2,
+  },
+];
+
+export const brands = [
+  { name: 'Khadak Singh Da Dhaba', src: '/clients/khadak-singh.webp', w: 266, h: 200 },
+  { name: 'Kedari Adventure', src: '/clients/kedari-adventure.webp', w: 200, h: 200 },
+  { name: 'Himachal Harmony Tours', src: '/clients/himachal-harmony.webp', w: 198, h: 200 },
+  { name: 'Mountain Hikes India', src: '/clients/mountain-hikes-india.webp', w: 514, h: 200 },
+  { name: 'Yoga Talk', src: '/clients/yogatalk.webp', w: 219, h: 58 },
+  { name: 'Sikka', src: '/clients/sikka.webp', w: 213, h: 98 },
+];
+
+// Video testimonials hosted on amirait.com.
+export const reels = [
+  { name: 'Ana Silva', thumb: '/reels/ana.webp', video: `${ORIGIN}/public/assets/img/client/video/ana.mp4` },
+  { name: 'Edoardo Santangelo', thumb: '/reels/edo.webp', video: `${ORIGIN}/public/assets/img/client/video/edo.mp4` },
+  { name: 'Kapil', thumb: '/reels/kapil.webp', video: `${ORIGIN}/public/assets/img/client/video/kapil.mp4` },
+  { name: 'Murtaza', thumb: '/reels/murtaza.webp', video: `${ORIGIN}/public/assets/img/client/video/murtaza.mp4` },
+];
+
+export const ai = [
+  { name: 'AI chatbots', text: 'Chat assistants that answer customer questions around the clock and hand warm leads to your team.' },
+  { name: 'Machine learning', text: 'Models trained on your own data to spot patterns and opportunities people miss.' },
+  { name: 'Business automation', text: 'Follow ups, reports and data entry handled automatically, so your team can focus on clients.' },
+  { name: 'Predictive analytics', text: 'Forecasts for demand, sales and customer behaviour, so you can plan ahead with confidence.' },
+  { name: 'Content generation', text: 'Drafts for posts, product descriptions and campaigns, ready for your team to polish.' },
+  { name: 'Custom AI solutions', text: 'Tools designed around one specific problem in your business, built and maintained by us.' },
 ];

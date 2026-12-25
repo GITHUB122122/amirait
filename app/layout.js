@@ -1,4 +1,5 @@
 import { Anybody, Newsreader, JetBrains_Mono } from 'next/font/google';
+import 'lenis/dist/lenis.css';
 import './globals.css';
 
 const display = Anybody({ subsets: ['latin'], axes: ['wdth'], variable: '--f-display', display: 'swap' });
