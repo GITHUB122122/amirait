@@ -1,66 +1,13 @@
 import Image from 'next/image';
-import { nav, services, steps, reviews, contact, social, policies, work, brands, reels, ai, ORIGIN } from './content';
+import { services, steps, reviews, contact, work, brands, reels, ai } from './content';
 import Interactions from './components/Interactions';
+import { sketches } from './components/Sketches';
+import SiteHeader from './components/SiteHeader';
+import SiteFooter from './components/SiteFooter';
 
-/* Line sketches for each service. Strokes draw first, then shapes marked .f fill in. */
-const sketches = {
-  web: (
-    <>
-      <rect x="20" y="30" width="260" height="180" rx="6" />
-      <path d="M20 56h260" />
-      <circle cx="36" cy="43" r="3" /><circle cx="48" cy="43" r="3" /><circle cx="60" cy="43" r="3" />
-      <path d="M44 84h120M44 100h84" />
-      <rect className="f f-blue" x="44" y="120" width="96" height="66" />
-      <rect className="f f-gold" x="156" y="120" width="100" height="30" />
-      <rect x="156" y="158" width="100" height="28" />
-    </>
-  ),
-  app: (
-    <>
-      <rect x="104" y="18" width="92" height="196" rx="16" />
-      <path d="M136 30h28M118 60h64M118 76h40" />
-      <rect className="f f-blue" x="118" y="94" width="64" height="64" rx="8" />
-      <circle className="f f-gold" cx="150" cy="196" r="7" />
-    </>
-  ),
-  marketing: (
-    <>
-      <path d="M30 200h240M30 200V30" />
-      <rect className="f f-blue" x="50" y="160" width="26" height="40" />
-      <rect className="f f-blue" x="110" y="140" width="26" height="60" />
-      <rect className="f f-blue" x="170" y="100" width="26" height="100" />
-      <rect className="f f-gold" x="230" y="56" width="26" height="144" />
-      <path d="M40 150l60-30 60 10 60-70 40-20" />
-    </>
-  ),
-  google: (
-    <>
-      <rect x="30" y="40" width="240" height="40" rx="20" />
-      <circle cx="58" cy="60" r="8" /><path d="M64 66l8 8" />
-      <rect className="f f-gold" x="30" y="102" width="36" height="16" rx="2" />
-      <path d="M80 110h150" />
-      <path d="M30 140h190M30 160h160" />
-      <rect className="f f-blue" x="30" y="182" width="36" height="16" rx="2" />
-      <path d="M80 190h120" />
-    </>
-  ),
-  meta: (
-    <>
-      <rect x="70" y="20" width="160" height="196" rx="10" />
-      <circle className="f f-gold" cx="96" cy="44" r="10" /><path d="M114 40h60M114 50h36" />
-      <rect className="f f-blue" x="82" y="66" width="136" height="100" />
-      <path d="M96 186c6-8 14-8 20 0 6-8 14-8 20 0M164 186h40" />
-    </>
-  ),
-  graphic: (
-    <>
-      <circle cx="150" cy="118" r="78" />
-      <path d="M72 118h156M150 40v156" />
-      <path className="f f-gold" d="M150 62l34 92h-68z" />
-      <circle className="f f-blue" cx="150" cy="118" r="12" />
-    </>
-  ),
-};
+/* One project preview that bridges the finished hero and About. Landscape, shown uncropped. */
+const previewIndex = work.findIndex((w) => w.img.src.includes('tehri-watersports'));
+const preview = work[previewIndex];
 
 /* AI network geometry */
 const C = 300;
@@ -75,27 +22,7 @@ export default function Home() {
     <>
       <a className="skip" href="#main">Skip to content</a>
 
-      <header className="site-header" data-header>
-        <div className="wrap header-row">
-          <a href="#top" className="brand" aria-label="Amirait, back to top">
-            <Image src="/brand/amirait-logo.png" width={640} height={170} alt="Amirait" priority />
-          </a>
-          <nav id="site-nav" className="site-nav" aria-label="Main">
-            <ul>
-              {nav.map((n) => (
-                <li key={n.href}><a href={n.href}>{n.label}</a></li>
-              ))}
-              <li><a href="https://ai.amirait.com/">AI services</a></li>
-            </ul>
-          </nav>
-          <a className="btn btn-ink header-cta" href="#contact">Get a quote</a>
-          <button className="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-menu>
-            <span className="menu-icon" aria-hidden="true"></span>
-            <span className="menu-label">Menu</span>
-          </button>
-        </div>
-        <span className="progress" aria-hidden="true"></span>
-      </header>
+      <SiteHeader home />
 
       <main id="main">
         {/* HERO: drag between blueprint and finished build */}
@@ -154,8 +81,64 @@ export default function Home() {
           </div>
         </section>
 
+        {/* HERO EXIT: a fan of client prints drives one large preview */}
+        <section className="hero-exit" aria-labelledby="preview-title" data-exit>
+          <div className="wrap grid">
+            <div className="exit-side" data-exit-side>
+              <div className="fan" role="tablist" aria-label="Choose a project to preview" data-fan>
+                {work.map((w, i) => (
+                  <button
+                    key={w.client}
+                    type="button"
+                    role="tab"
+                    id={`fan-${i}`}
+                    className="fan-print"
+                    style={{ '--i': i, '--n': work.length }}
+                    aria-selected={i === previewIndex}
+                    aria-controls="preview-panel"
+                    tabIndex={i === previewIndex ? 0 : -1}
+                    data-fan-index={i}
+                    data-client={w.client}
+                    data-text={`${w.sector}. ${w.made}.`}
+                    data-dim={`${w.img.w} × ${w.img.h}`}
+                    data-href={`/work/${w.slug}`}
+                  >
+                    <Image src={w.img.src} width={w.img.w} height={w.img.h} alt="" sizes="160px" />
+                    <span className="sr-only">{w.client}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="exit-meta" data-exit-meta>
+                <h2 className="exit-title" id="preview-title" data-exit-title>{preview.client}</h2>
+                <p className="exit-text" data-exit-text>{preview.sector}. {preview.made}.</p>
+                <a className="text-link" href={`/work/${preview.slug}`} data-exit-link>See selected work</a>
+              </div>
+            </div>
+            <figure className="exit-figure" id="preview-panel" role="tabpanel" aria-labelledby={`fan-${previewIndex}`} data-exit-panel>
+              <div className="exit-sheet" data-exit-sheet>
+                <div className="exit-stack" data-exit-stack>
+                  {work.map((w, i) => (
+                    <Image
+                      key={w.client}
+                      className={`exit-img${i === previewIndex ? ' is-on' : ''}`}
+                      src={w.img.src}
+                      width={w.img.w}
+                      height={w.img.h}
+                      alt={i === previewIndex ? w.img.alt : ''}
+                      data-alt={w.img.alt}
+                      sizes="(max-width: 900px) 92vw, 62vw"
+                    />
+                  ))}
+                </div>
+              </div>
+              <figcaption className="exit-dim" aria-hidden="true" data-exit-dim>{preview.img.w} × {preview.img.h}</figcaption>
+            </figure>
+          </div>
+        </section>
+
         {/* ABOUT */}
         <section className="about" id="about" aria-labelledby="about-title">
+          <span className="about-rule" aria-hidden="true" data-about-rule></span>
           <div className="wrap grid">
             <h2 className="about-title" id="about-title">We deliver solutions, not just services.</h2>
             <div className="about-body">
@@ -229,20 +212,19 @@ export default function Home() {
             <div className="work-viewport" data-work-viewport>
               <ol className="work-track" data-track>
                 {work.map((w, i) => (
-                  <li key={w.client} className="print" style={{ '--tilt': `${w.tilt}deg` }} data-print={i}>
-                    <div className="print-art" data-loupe-host>
+                  <li key={w.client} id={`work-${i + 1}`} className="print" style={{ '--tilt': `${w.tilt}deg` }} data-print={i}>
+                    <div className="print-art">
                       {w.back && (
                         <Image className="print-back" src={w.back.src} width={w.back.w} height={w.back.h} alt="" sizes="(max-width: 900px) 70vw, 30vw" />
                       )}
                       <div className="print-sheet">
                         <span className="print-dim" aria-hidden="true">{w.img.w} × {w.img.h}</span>
                         <Image className="print-img" src={w.img.src} width={w.img.w} height={w.img.h} alt={w.img.alt} sizes="(max-width: 900px) 78vw, 34vw" />
-                        <span className="loupe" aria-hidden="true" style={{ backgroundImage: `url(${w.img.src})` }}></span>
                       </div>
                     </div>
                     <div className="print-meta">
                       {w.logo && <Image className="print-logo" src={w.logo.src} width={w.logo.w} height={w.logo.h} alt="" sizes="96px" />}
-                      <h3>{w.client}</h3>
+                      <h3><a href={`/work/${w.slug}`} className="print-link">{w.client}</a></h3>
                       <p className="print-sector">{w.sector}</p>
                       <p className="print-made">{w.made}</p>
                     </div>
@@ -252,7 +234,7 @@ export default function Home() {
                   <p className="next-title">Next on the board: your project.</p>
                   <p className="next-text">Websites, apps, campaigns and brand identities, planned and built by one team.</p>
                   <a className="btn btn-ink" href="#contact">Start a project</a>
-                  <a className="text-link" href={`${ORIGIN}/portfolio`}>View the full portfolio</a>
+                  <a className="text-link" href="/work">View the full portfolio</a>
                 </li>
               </ol>
             </div>
@@ -276,7 +258,7 @@ export default function Home() {
                 ))}
               </ul>
               <p className="ai-detail" aria-live="polite" data-ai-detail>{ai[0].text}</p>
-              <a className="btn btn-marigold" href="https://ai.amirait.com/">Explore AI services</a>
+              <a className="btn btn-marigold" href="/ai-services">Explore AI services</a>
               <script id="ai-data" type="application/json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ai.map((a) => a.text)) }} />
             </div>
             <div className="ai-graph" aria-hidden="true">
@@ -363,7 +345,7 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-              <a className="text-link" href={`${ORIGIN}/testimonials`}>Read all testimonials</a>
+              <a className="text-link" href="/testimonials">Read all testimonials</a>
             </div>
           </div>
         </section>
@@ -420,36 +402,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="footer">
-        <div className="wrap">
-          <div className="footer-cols">
-            <div className="footer-about">
-              <Image className="footer-logo" src="/brand/amirait-logo-light.png" width={640} height={170} alt="Amirait" sizes="200px" />
-              <p>
-                Amirait is a brand of Dev Rise Global Technologies Private Limited. We help businesses grow with web
-                development, apps, marketing and design.
-              </p>
-            </div>
-            <nav aria-label="Footer">
-              <ul className="footer-links">
-                {nav.map((n) => <li key={n.href}><a href={n.href}>{n.label}</a></li>)}
-                <li><a href="https://ai.amirait.com/">AI services</a></li>
-              </ul>
-            </nav>
-            <ul className="footer-links" aria-label="Social">
-              {social.map((s) => <li key={s.label}><a href={s.href} rel="noopener" target="_blank">{s.label}</a></li>)}
-            </ul>
-            <ul className="footer-links" aria-label="Policies">
-              {policies.map((p) => <li key={p.label}><a href={p.href}>{p.label}</a></li>)}
-            </ul>
-          </div>
-          <p className="giant" aria-hidden="true" data-giant>
-            <span>Your vision,</span>
-            <span>our technology.</span>
-          </p>
-          <p className="copyright">© 2026 Dev Rise Global Technologies Private Limited</p>
-        </div>
-      </footer>
+      <SiteFooter />
 
       <Interactions />
     </>

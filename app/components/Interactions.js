@@ -104,6 +104,14 @@ export default function Interactions() {
     });
     paint();
 
+    /* Reduced motion: scrolling still completes the build, with no movement */
+    if (reduce) {
+      on(window, 'scroll', () => {
+        hero.scroll = clamp(scrollY / ($('[data-hero]').offsetHeight * 0.45));
+        paint();
+      }, { passive: true });
+    }
+
     /* ---------- Services: drawing follows the hovered or open service ---------- */
     const sketches = $$('[data-sketch]');
     const cap = $('[data-sketch-cap]');
@@ -127,27 +135,10 @@ export default function Interactions() {
       if (open) showSketch(open);
     });
 
-    /* ---------- Work: loupe and counter ---------- */
+    /* ---------- Work: counter ---------- */
     const prints = $$('[data-print]');
     const counter = $('[data-work-index]');
     const setIndex = (i) => (counter.textContent = String(clamp(i, 0, prints.length - 1) + 1));
-    if (fine) {
-      $$('.print-sheet').forEach((sheet) => {
-        const img = sheet.querySelector('.print-img');
-        on(sheet, 'pointermove', (e) => {
-          const r = img.getBoundingClientRect();
-          const x = e.clientX - r.left;
-          const y = e.clientY - r.top;
-          const zoom = 2.4;
-          sheet.style.setProperty('--lx', `${x}px`);
-          sheet.style.setProperty('--ly', `${y}px`);
-          sheet.style.setProperty('--bs', `${r.width * zoom}px ${r.height * zoom}px`);
-          sheet.style.setProperty('--bp', `${-x * zoom + 80}px ${-y * zoom + 80}px`);
-          sheet.classList.toggle('is-loupe', x >= 0 && y >= 0 && x <= r.width && y <= r.height);
-        });
-        on(sheet, 'pointerleave', () => sheet.classList.remove('is-loupe'));
-      });
-    }
     const workViewport = $('[data-work-viewport]');
     on(workViewport, 'scroll', () => {
       if (workViewport.scrollWidth <= workViewport.clientWidth) return;
@@ -161,6 +152,76 @@ export default function Interactions() {
       });
       setIndex(best);
     }, { passive: true });
+
+    /* ---------- Hero exit: project fan drives the large preview ---------- */
+    const fanEl = $('[data-fan]');
+    const fanBtns = $$('[data-fan-index]');
+    const exitImgs = $$('.exit-img');
+    const exitPanel = $('[data-exit-panel]');
+    const exitMeta = $('[data-exit-meta]');
+    const exitTitle = $('[data-exit-title]');
+    const exitText = $('[data-exit-text]');
+    const exitLink = $('[data-exit-link]');
+    const exitDim = $('[data-exit-dim]');
+    let fanIndex = fanBtns.findIndex((b) => b.getAttribute('aria-selected') === 'true');
+    let swapTimer = 0;
+    const selectProject = (i, focus = false) => {
+      const n = fanBtns.length;
+      i = (i + n) % n;
+      if (focus) fanBtns[i].focus();
+      if (i === fanIndex) return;
+      fanIndex = i;
+      const b = fanBtns[i];
+      fanBtns.forEach((o, j) => {
+        o.setAttribute('aria-selected', String(j === i));
+        o.tabIndex = j === i ? 0 : -1;
+      });
+      exitImgs.forEach((img, j) => {
+        img.classList.toggle('is-on', j === i);
+        img.alt = j === i ? img.dataset.alt : '';
+      });
+      exitPanel.setAttribute('aria-labelledby', b.id);
+      exitLink.setAttribute('href', b.dataset.href);
+      clearTimeout(swapTimer);
+      exitMeta.classList.add('is-swap');
+      swapTimer = setTimeout(() => {
+        exitTitle.textContent = b.dataset.client;
+        exitText.textContent = b.dataset.text;
+        exitDim.textContent = b.dataset.dim;
+        exitMeta.classList.remove('is-swap');
+      }, reduce ? 0 : 180);
+    };
+    fanBtns.forEach((b, i) => on(b, 'click', () => selectProject(i)));
+    on(fanEl, 'keydown', (e) => {
+      const map = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+      if (e.key in map) selectProject(fanIndex + map[e.key], true);
+      else if (e.key === 'Home') selectProject(0, true);
+      else if (e.key === 'End') selectProject(fanBtns.length - 1, true);
+      else return;
+      e.preventDefault();
+    });
+    // Swipe on the preview or the fan to step through projects.
+    let touch = null;
+    [exitPanel, fanEl].forEach((el) => {
+      on(el, 'touchstart', (e) => { const t = e.touches[0]; touch = { x: t.clientX, y: t.clientY, axis: null }; }, { passive: true });
+      // Once a gesture reads as horizontal, claim it so the browser's swipe back gesture does not fire.
+      on(el, 'touchmove', (e) => {
+        if (!touch) return;
+        const t = e.touches[0];
+        const dx = Math.abs(t.clientX - touch.x);
+        const dy = Math.abs(t.clientY - touch.y);
+        if (!touch.axis && dx + dy > 8) touch.axis = dx > dy ? 'x' : 'y';
+        if (touch.axis === 'x' && e.cancelable) e.preventDefault();
+      }, { passive: false });
+      on(el, 'touchend', (e) => {
+        if (!touch) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - touch.x;
+        const dy = t.clientY - touch.y;
+        touch = null;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) selectProject(fanIndex + (dx < 0 ? 1 : -1));
+      });
+    });
 
     /* ---------- AI network ---------- */
     const aiBtns = $$('[data-ai-btn]');
@@ -292,14 +353,44 @@ export default function Interactions() {
           paint();
           intro = gsap.to(hero, { user: 0.58, duration: 1.8, delay: 0.2, ease: 'power3.inOut', onUpdate: paint });
         }
-        ScrollTrigger.create({
-          trigger: '[data-hero]',
-          start: 'top top',
-          end: 'bottom 35%',
-          onUpdate: (st) => { hero.scroll = st.progress; paint(); },
-        });
-
         const mm = gsap.matchMedia();
+
+        /* Hero: scrolling finishes the build (desktop pins briefly, phones scrub in place).
+           Then one project preview opens like an aperture and hands over to About. */
+        const heroSequence = (isPhone) => {
+          gsap.timeline({
+            defaults: { ease: 'none' },
+            scrollTrigger: {
+              trigger: '[data-hero]',
+              start: 0,
+              end: isPhone ? '+=260' : () => `+=${Math.round(innerHeight * 0.6)}`,
+              pin: isPhone ? false : '[data-hero]',
+              scrub: isPhone ? 0.5 : 0.8,
+              invalidateOnRefresh: true,
+            },
+          })
+            .to(hero, { scroll: 1, duration: 3, onUpdate: paint })
+            .to({}, { duration: 0.6 });
+
+          const sheet = $('[data-exit-sheet]');
+          gsap.timeline({
+            defaults: { ease: 'none' },
+            scrollTrigger: { trigger: '[data-exit]', start: 'top 92%', end: isPhone ? 'center 60%' : 'center 55%', scrub: 0.7 },
+          })
+            .fromTo(sheet, { clipPath: 'inset(18% 26% 18% 26%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power2.inOut' }, 0)
+            .fromTo('[data-exit-stack]', { scale: 1.18 }, { scale: 1, duration: 1, ease: 'power2.out' }, 0)
+            .fromTo('[data-exit-side]', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35 }, 0.6)
+            .fromTo('.exit-dim', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.7);
+
+          gsap.timeline({
+            defaults: { ease: 'none' },
+            scrollTrigger: { trigger: '#about', start: 'top bottom', end: 'top 35%', scrub: 0.6 },
+          })
+            .to('.exit-figure', { y: isPhone ? -24 : -56, duration: 1 }, 0)
+            .fromTo('[data-about-rule]', { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0);
+        };
+        mm.add('(min-width: 601px)', () => heroSequence(false));
+        mm.add('(max-width: 600px)', () => heroSequence(true));
 
         /* Work: pinned horizontal drafting board */
         mm.add('(min-width: 901px)', () => {

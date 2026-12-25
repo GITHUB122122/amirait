@@ -11,10 +11,12 @@ const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 
 export async function POST(request) {
   const wantsJson = (request.headers.get('accept') || '').includes('application/json');
+  // Without JavaScript the form posts natively; send the visitor back to the page it came from.
+  let back = '/?contact=%s#contact';
   const reply = (status, message, extra = {}) =>
     wantsJson
       ? NextResponse.json({ message, ...extra }, { status })
-      : NextResponse.redirect(new URL(`/?contact=${status < 300 ? 'sent' : 'error'}#contact`, request.url), 303);
+      : NextResponse.redirect(new URL(back.replace('%s', status < 300 ? 'sent' : 'error'), request.url), 303);
 
   let form;
   try {
@@ -22,6 +24,8 @@ export async function POST(request) {
   } catch {
     return reply(400, 'The form could not be read. Please try again.');
   }
+
+  if (form.get('from') === 'contact') back = '/contact?contact=%s';
 
   // Honeypot: real visitors never fill this hidden field.
   if (clip(form.get('company'), 200)) return reply(200, 'Thanks, your message is on its way.');

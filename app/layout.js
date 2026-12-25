@@ -1,6 +1,7 @@
 import { Anybody, Newsreader, JetBrains_Mono } from 'next/font/google';
 import 'lenis/dist/lenis.css';
 import './globals.css';
+import './site.css';
 
 const display = Anybody({ subsets: ['latin'], axes: ['wdth'], variable: '--f-display', display: 'swap' });
 const serif = Newsreader({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--f-serif', display: 'swap' });
@@ -12,7 +13,7 @@ const description =
 
 export const metadata = {
   metadataBase: new URL('https://www.amirait.com'),
-  title,
+  title: { default: title, template: '%s | Amirait' },
   description,
   openGraph: { title, description, url: '/', siteName: 'Amirait', type: 'website', locale: 'en_IN' },
   twitter: { card: 'summary_large_image', title, description, site: '@AmiraitGlobal' },
