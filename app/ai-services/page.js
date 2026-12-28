@@ -67,7 +67,7 @@ export default function AiServices() {
         </div>
       </section>
 
-      <section className="ax-services" aria-labelledby="axs-title">
+      <section className="ax-services on-paper" aria-labelledby="axs-title">
         <div className="wrap grid">
           <h2 className="section-title" id="axs-title">Generative AI services built for business</h2>
           <div className="ax-groups">
@@ -85,7 +85,7 @@ export default function AiServices() {
         </div>
       </section>
 
-      <section className="ax-solutions" aria-labelledby="sol-title">
+      <section className="ax-solutions on-paper" aria-labelledby="sol-title">
         <div className="wrap grid">
           <h2 className="ax-small-title" id="sol-title">AI solutions we build</h2>
           <ul className="sol-list">
@@ -112,7 +112,7 @@ export default function AiServices() {
         </div>
       </section>
 
-      <section className="ax-why" aria-labelledby="why-title">
+      <section className="ax-why on-paper" aria-labelledby="why-title">
         <div className="wrap grid">
           <h2 className="ax-small-title" id="why-title">Why businesses choose Amirait for AI</h2>
           <ul className="why-list">
@@ -125,7 +125,7 @@ export default function AiServices() {
         </div>
       </section>
 
-      <section className="ax-faq" aria-labelledby="faq-title">
+      <section className="ax-faq on-paper" aria-labelledby="faq-title">
         <div className="wrap grid">
           <h2 className="section-title" id="faq-title">Questions</h2>
           <div className="faq">

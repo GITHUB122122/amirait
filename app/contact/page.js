@@ -1,5 +1,6 @@
 import Shell from '../components/Shell';
-import { contact, services, social, company } from '../content';
+import { contact, social, company } from '../content';
+import { getServices } from '../../lib/site';
 
 export const metadata = {
   title: 'Contact',
@@ -11,7 +12,8 @@ const hours = Array.from({ length: 24 }, (_, h) => h);
 const nz = contact.phones.find((p) => p.tel.startsWith('+64'));
 const india = contact.phones.filter((p) => p !== nz);
 
-export default function Contact() {
+export default async function Contact() {
+  const services = await getServices();
   return (
     <Shell current="contact" className="ct-page">
       <section className="ct" aria-labelledby="ct-title">

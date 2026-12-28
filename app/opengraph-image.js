@@ -10,7 +10,7 @@ export default function OpengraphImage() {
       <div
         style={{
           width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-          padding: 72, background: '#EEF0F4', color: '#101C3F',
+          padding: 72, background: '#eff1f6', color: '#111d40',
           backgroundImage:
             'linear-gradient(rgba(47,79,216,0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(47,79,216,0.10) 1px, transparent 1px)',
           backgroundSize: '40px 40px',
@@ -20,10 +20,10 @@ export default function OpengraphImage() {
         <div style={{ display: 'flex', flexDirection: 'column', fontSize: 112, fontWeight: 800, lineHeight: 0.92, letterSpacing: -5 }}>
           <span>Designed with care,</span>
           <span style={{ display: 'flex' }}>
-            built to <span style={{ marginLeft: 28, borderBottom: '14px solid #F4B23E' }}>perform.</span>
+            built to <span style={{ marginLeft: 28, borderBottom: '14px solid #f2b744' }}>perform.</span>
           </span>
         </div>
-        <div style={{ fontSize: 28, color: '#2F4FD8' }}>Website design, development and digital marketing. Dehradun, India.</div>
+        <div style={{ fontSize: 28, color: '#3156ce' }}>Website design, development and digital marketing. Dehradun, India.</div>
       </div>
     ),
     size

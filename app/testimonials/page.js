@@ -1,6 +1,7 @@
-import Image from 'next/image';
 import Shell from '../components/Shell';
-import { testimonials, testimonialTags, reels, company } from '../content';
+import VideoStories from '../components/VideoStories';
+import { testimonialTags, company } from '../content';
+import { getReviews, getVideos } from '../../lib/site';
 
 export const metadata = {
   title: 'Testimonials',
@@ -8,7 +9,8 @@ export const metadata = {
   alternates: { canonical: '/testimonials' },
 };
 
-export default function Testimonials() {
+export default async function Testimonials() {
+  const [testimonials, reels] = await Promise.all([getReviews(), getVideos()]);
   return (
     <Shell current="testimonials" className="ts-page">
       <section className="ts-head" aria-labelledby="ts-title">
@@ -34,7 +36,7 @@ export default function Testimonials() {
           </div>
           <ul className="ts-list">
             {testimonials.map((t) => (
-              <li key={t.name} className="ts-item" data-tags={t.tags.join(' ')}>
+              <li key={t.id} className="ts-item" data-tags={t.tags.join(' ')}>
                 <figure>
                   <blockquote><p>&ldquo;{t.quote}&rdquo;</p></blockquote>
                   <figcaption><span className="ts-name">{t.name}</span> Google review, {t.when}</figcaption>
@@ -45,23 +47,15 @@ export default function Testimonials() {
         </div>
       </section>
 
-      <section className="ts-reels" aria-labelledby="reels-title">
+      {reels.length > 0 && (
+      <section className="ts-reels deep" aria-labelledby="reels-title">
         <div className="wrap grid">
           <h2 className="section-title" id="reels-title">Video reviews</h2>
           <p className="ts-reels-text">Clients talking about working with us, in their own words. Videos load only when you press play.</p>
-          <ul className="reel-row ts-reel-row">
-            {reels.map((r) => (
-              <li key={r.name} className="reel">
-                <a href={r.video} className="reel-btn" data-reel={r.video} aria-label={`Play video review from ${r.name}`}>
-                  <Image src={r.thumb} width={480} height={680} alt="" sizes="(max-width: 600px) 60vw, 22vw" />
-                  <span className="reel-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" /></svg></span>
-                </a>
-                <p className="reel-name">{r.name}</p>
-              </li>
-            ))}
-          </ul>
+          <VideoStories items={reels} />
         </div>
       </section>
+      )}
 
       <section className="ts-cta" aria-label="Start a project">
         <div className="wrap grid">

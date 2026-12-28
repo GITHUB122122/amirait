@@ -1,16 +1,16 @@
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Shell from '../../components/Shell';
-import { work, services } from '../../content';
+import { getServices, getWork } from '../../../lib/site';
 
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return work.map((w) => ({ slug: w.slug }));
+// Projects published after the build are rendered on their first visit.
+export async function generateStaticParams() {
+  return (await getWork()).map((w) => ({ slug: w.slug }));
 }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const w = work.find((x) => x.slug === slug);
+  const w = (await getWork()).find((x) => x.slug === slug);
   if (!w) return {};
   return {
     title: w.client,
@@ -20,14 +20,14 @@ export async function generateMetadata({ params }) {
   };
 }
 
-const design = services.find((s) => s.id === 'graphic');
-
 export default async function Project({ params }) {
   const { slug } = await params;
+  const [work, services] = await Promise.all([getWork(), getServices()]);
+  const design = services.find((s) => s.id === 'graphic');
   const i = work.findIndex((x) => x.slug === slug);
   if (i < 0) notFound();
   const w = work[i];
-  const arts = [w.img, ...(w.more || [])];
+  const arts = [w.img, ...w.more];
   const prev = work[(i + work.length - 1) % work.length];
   const next = work[(i + 1) % work.length];
 
@@ -45,7 +45,7 @@ export default async function Project({ params }) {
             <dl className="pj-facts">
               <div><dt>Client</dt><dd>{w.sector}</dd></div>
               <div><dt>What we made</dt><dd>{w.made}</dd></div>
-              <div><dt>Service</dt><dd><a href={design.href}>{design.name}</a></dd></div>
+              {design && <div><dt>Service</dt><dd><a href={design.href}>{design.name}</a></dd></div>}
               <div><dt>Pieces shown</dt><dd>{arts.length}</dd></div>
             </dl>
             <div className="pj-tools">
@@ -94,14 +94,16 @@ export default async function Project({ params }) {
         </div>
       </section>
 
+      {work.length > 1 && (
       <nav className="sheet-nav pj-nav" aria-label="More projects">
         <div className="wrap">
           <a href={`/work/${prev.slug}`} rel="prev"><span>Previous project</span>{prev.client}</a>
           <a href={`/work/${next.slug}`} rel="next"><span>Next project</span>{next.client}</a>
         </div>
       </nav>
+      )}
 
-      <section className="pj-cta" aria-label="Start a project">
+      <section className="pj-cta deep" aria-label="Start a project">
         <div className="wrap grid">
           <p className="pj-cta-text">Want artwork like this for your business?</p>
           <a className="btn btn-ink" href="/contact?service=graphic">Request a quote</a>

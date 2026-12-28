@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Shell from '../components/Shell';
-import { work } from '../content';
+import { getWork } from '../../lib/site';
 
 export const metadata = {
   title: 'Work',
@@ -19,13 +19,20 @@ const layout = [
   { x: 30, y: 54, w: 14, r: -3 },
   { x: 52, y: 60, w: 15, r: 1.5 },
 ];
-const prints = work.flatMap((w) => [
-  { ...w.img, project: w, main: true },
-  ...(w.more || []).map((m) => ({ ...m, project: w, main: false })),
-]);
 const order = [0, 2, 4, 5, 6, 1, 3, 7];
 
-export default function Work() {
+export default async function Work() {
+  const work = await getWork();
+  const prints = work.flatMap((w) => [
+    { ...w.img, project: w, main: true },
+    ...w.more.map((m) => ({ ...m, project: w, main: false })),
+  ]);
+  // The arrangement holds eight prints. More prints repeat it further down a taller table.
+  const sets = Math.max(1, Math.ceil(prints.length / layout.length));
+  const placed = Array.from({ length: sets }, (_, set) =>
+    order.map((pi, k) => ({ p: prints[set * layout.length + pi], pos: { ...layout[k], y: (layout[k].y + set * 100) / sets } }))
+  ).flat().filter(({ p }) => p);
+
   return (
     <Shell current="work" className="wk-page">
       <section className="wk-head" aria-labelledby="wk-title">
@@ -40,12 +47,10 @@ export default function Work() {
       </section>
 
       <div className="table" data-table tabIndex={0} aria-label="Light table of project artwork. Scroll or drag to explore.">
-        <ul className="table-surface">
-          {order.map((pi, k) => {
-            const p = prints[pi];
-            const pos = layout[k];
+        <ul className="table-surface" style={sets > 1 ? { '--sets': sets } : undefined}>
+          {placed.map(({ p, pos }) => {
             return (
-              <li key={p.src} className="tp" style={{ '--x': `${pos.x}%`, '--y': `${pos.y}%`, '--w': `${pos.w}%`, '--r': `${pos.r}deg` }}>
+              <li key={`${p.project.slug} ${p.src}`} className="tp" style={{ '--x': `${pos.x}%`, '--y': `${pos.y}%`, '--w': `${pos.w}%`, '--r': `${pos.r}deg` }}>
                 <a href={`/work/${p.project.slug}`} tabIndex={p.main ? 0 : -1} aria-hidden={p.main ? undefined : true}>
                   <span className="tp-sheet">
                     <Image src={p.src} width={p.w} height={p.h} alt={p.main ? p.alt : ''} sizes="(max-width: 900px) 40vw, 22vw" draggable={false} />
@@ -58,7 +63,7 @@ export default function Work() {
         </ul>
       </div>
 
-      <section className="wk-index" aria-labelledby="index-title">
+      <section className="wk-index deep" aria-labelledby="index-title">
         <div className="wrap grid">
           <h2 className="section-title" id="index-title">Index</h2>
           <ol className="wk-list">

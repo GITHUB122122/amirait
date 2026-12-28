@@ -1,13 +1,11 @@
 import Image from 'next/image';
-import { services, steps, reviews, contact, work, brands, reels, ai } from './content';
+import VideoStories from './components/VideoStories';
+import { steps, contact, brands, ai } from './content';
+import { getReviews, getServices, getVideos, getWork } from '../lib/site';
 import Interactions from './components/Interactions';
 import { sketches } from './components/Sketches';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
-
-/* One project preview that bridges the finished hero and About. Landscape, shown uncropped. */
-const previewIndex = work.findIndex((w) => w.img.src.includes('tehri-watersports'));
-const preview = work[previewIndex];
 
 /* AI network geometry */
 const C = 300;
@@ -17,7 +15,11 @@ const nodes = ai.map((a, i) => {
   return { ...a, x: +(C + R * Math.cos(t)).toFixed(1), y: +(C + R * Math.sin(t)).toFixed(1) };
 });
 
-export default function Home() {
+export default async function Home() {
+  const [allWork, services, allReviews, reels] = await Promise.all([getWork(), getServices(), getReviews(), getVideos()]);
+  const work = allWork.slice(0, 8); // the pinned board stays readable; /work shows everything
+  const reviews = allReviews.filter((r) => r.home);
+
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
@@ -25,22 +27,11 @@ export default function Home() {
       <SiteHeader home />
 
       <main id="main">
-        {/* HERO: drag between blueprint and finished build */}
+        {/* HERO: drag between blueprint outlines and the finished headline */}
         <section className="hero" id="top" aria-labelledby="hero-title" data-hero>
-          <div className="wrap">
-            <div className="stage" data-stage style={{ '--reveal': 0.58 }}>
-              <div className="layer layer-plan" aria-hidden="true">
-                <span className="crop c1"></span><span className="crop c2"></span>
-                <span className="crop c3"></span><span className="crop c4"></span>
-                <p className="headline">
-                  <span className="l l1">Designed<i className="note n1">H1 / Anybody 820 / wdth 112</i></span>
-                  <span className="l l2">with care,<i className="note n2">leading 0.88</i></span>
-                  <span className="l l3">built to<i className="note n3">tracking −0.035em</i></span>
-                  <span className="l l4">perform.<i className="note n4">12 col grid, 24 gutter</i></span>
-                </p>
-                <span className="dim" aria-hidden="true"><span>1440</span></span>
-              </div>
-              <div className="layer layer-build">
+          <div className="stage" data-stage style={{ '--reveal': 0.58 }}>
+            <div className="layer layer-build">
+              <div className="wrap">
                 <h1 className="headline" id="hero-title">
                   <span className="l l1">Designed</span>
                   <span className="l l2">with care,</span>
@@ -48,21 +39,21 @@ export default function Home() {
                   <span className="l l4">perform<svg className="swash" viewBox="0 0 300 40" aria-hidden="true" preserveAspectRatio="none"><path d="M4 30 C 80 6, 200 4, 296 22" pathLength="1" /></svg>.</span>
                 </h1>
               </div>
-              <div className="xhair" aria-hidden="true" data-xhair>
-                <span className="xh-h"></span><span className="xh-v"></span>
-                <span className="xh-read" data-xread>x 000 y 000</span>
-              </div>
-              <div className="handle" aria-hidden="true">
-                <span className="handle-tag" data-tag>58% built</span>
-                <span className="handle-knob">
-                  <svg viewBox="0 0 24 24"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6" /></svg>
-                </span>
-              </div>
-              <label className="sr-only" htmlFor="reveal">Blueprint to finished design</label>
-              <input id="reveal" className="reveal-input" type="range" min="0" max="100" defaultValue="58" data-reveal />
             </div>
-
-            <div className="hero-foot">
+            <div className="layer layer-plan">
+              <span className="crop c1"></span><span className="crop c2"></span>
+              <span className="crop c3"></span><span className="crop c4"></span>
+              <div className="wrap">
+                <p className="headline" aria-hidden="true">
+                  <span className="l l1">Designed<i className="note n1">H1 / Anybody 820 / wdth 112</i></span>
+                  <span className="l l2">with care,<i className="note n2">leading 1.06</i></span>
+                  <span className="l l3">built to<i className="note n3">tracking −0.035em</i></span>
+                  <span className="l l4">perform.<i className="note n4">12 col grid, 24 gutter</i></span>
+                  <span className="dim"><span>1440</span></span>
+                </p>
+              </div>
+            </div>
+            <div className="wrap hero-foot">
               <p className="hero-hint">
                 <span aria-hidden="true">Drag the handle, or scroll, to finish the build.</span>
                 <a href="#reviews" className="hero-rating">Rated 4.6 from 24 Google reviews</a>
@@ -78,67 +69,23 @@ export default function Home() {
                 </div>
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* HERO EXIT: a fan of client prints drives one large preview */}
-        <section className="hero-exit" aria-labelledby="preview-title" data-exit>
-          <div className="wrap grid">
-            <div className="exit-side" data-exit-side>
-              <div className="fan" role="tablist" aria-label="Choose a project to preview" data-fan>
-                {work.map((w, i) => (
-                  <button
-                    key={w.client}
-                    type="button"
-                    role="tab"
-                    id={`fan-${i}`}
-                    className="fan-print"
-                    style={{ '--i': i, '--n': work.length }}
-                    aria-selected={i === previewIndex}
-                    aria-controls="preview-panel"
-                    tabIndex={i === previewIndex ? 0 : -1}
-                    data-fan-index={i}
-                    data-client={w.client}
-                    data-text={`${w.sector}. ${w.made}.`}
-                    data-dim={`${w.img.w} × ${w.img.h}`}
-                    data-href={`/work/${w.slug}`}
-                  >
-                    <Image src={w.img.src} width={w.img.w} height={w.img.h} alt="" sizes="160px" />
-                    <span className="sr-only">{w.client}</span>
-                  </button>
-                ))}
-              </div>
-              <div className="exit-meta" data-exit-meta>
-                <h2 className="exit-title" id="preview-title" data-exit-title>{preview.client}</h2>
-                <p className="exit-text" data-exit-text>{preview.sector}. {preview.made}.</p>
-                <a className="text-link" href={`/work/${preview.slug}`} data-exit-link>See selected work</a>
-              </div>
+            <div className="xhair" aria-hidden="true" data-xhair>
+              <span className="xh-h"></span><span className="xh-v"></span>
+              <span className="xh-read" data-xread>x 000 y 000</span>
             </div>
-            <figure className="exit-figure" id="preview-panel" role="tabpanel" aria-labelledby={`fan-${previewIndex}`} data-exit-panel>
-              <div className="exit-sheet" data-exit-sheet>
-                <div className="exit-stack" data-exit-stack>
-                  {work.map((w, i) => (
-                    <Image
-                      key={w.client}
-                      className={`exit-img${i === previewIndex ? ' is-on' : ''}`}
-                      src={w.img.src}
-                      width={w.img.w}
-                      height={w.img.h}
-                      alt={i === previewIndex ? w.img.alt : ''}
-                      data-alt={w.img.alt}
-                      sizes="(max-width: 900px) 92vw, 62vw"
-                    />
-                  ))}
-                </div>
-              </div>
-              <figcaption className="exit-dim" aria-hidden="true" data-exit-dim>{preview.img.w} × {preview.img.h}</figcaption>
-            </figure>
+            <div className="handle" aria-hidden="true">
+              <span className="handle-tag" data-tag>58% built</span>
+              <span className="handle-knob">
+                <svg viewBox="0 0 24 24"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6" /></svg>
+              </span>
+            </div>
+            <label className="sr-only" htmlFor="reveal">Blueprint to finished design</label>
+            <input id="reveal" className="reveal-input" type="range" min="0" max="100" defaultValue="58" data-reveal />
           </div>
         </section>
 
         {/* ABOUT */}
         <section className="about" id="about" aria-labelledby="about-title">
-          <span className="about-rule" aria-hidden="true" data-about-rule></span>
           <div className="wrap grid">
             <h2 className="about-title" id="about-title">We deliver solutions, not just services.</h2>
             <div className="about-body">
@@ -166,6 +113,7 @@ export default function Home() {
         </section>
 
         {/* SERVICES: typographic index with a live drawing */}
+        {services.length > 0 && (
         <section className="services" id="services" aria-labelledby="services-title">
           <div className="wrap grid">
             <div className="services-aside">
@@ -176,7 +124,7 @@ export default function Home() {
                 <span className="crop c3"></span><span className="crop c4"></span>
                 {services.map((s, i) => (
                   <svg key={s.id} viewBox="0 0 300 236" className={`sketch-svg${i === 0 ? ' is-on' : ''}`} data-sketch={s.id}>
-                    {sketches[s.id]}
+                    {sketches[s.sketch]}
                   </svg>
                 ))}
                 <figcaption className="sketch-cap" data-sketch-cap>fig. 1 {services[0].name.toLowerCase()}</figcaption>
@@ -200,8 +148,10 @@ export default function Home() {
             </ul>
           </div>
         </section>
+        )}
 
         {/* WORK: pinned drafting board of real client prints */}
+        {work.length > 0 && (
         <section className="work" id="work" aria-labelledby="work-title" data-work>
           <div className="work-pin" data-work-pin>
             <div className="wrap work-head">
@@ -212,7 +162,7 @@ export default function Home() {
             <div className="work-viewport" data-work-viewport>
               <ol className="work-track" data-track>
                 {work.map((w, i) => (
-                  <li key={w.client} id={`work-${i + 1}`} className="print" style={{ '--tilt': `${w.tilt}deg` }} data-print={i}>
+                  <li key={w.slug} id={`work-${i + 1}`} className="print" style={{ '--tilt': `${w.tilt}deg` }} data-print={i}>
                     <div className="print-art">
                       {w.back && (
                         <Image className="print-back" src={w.back.src} width={w.back.w} height={w.back.h} alt="" sizes="(max-width: 900px) 70vw, 30vw" />
@@ -240,6 +190,7 @@ export default function Home() {
             </div>
           </div>
         </section>
+        )}
 
         {/* AI: interactive capability network */}
         <section className="ai" aria-labelledby="ai-title" data-ai>
@@ -316,7 +267,7 @@ export default function Home() {
               </p>
               <ul className="who" aria-label="Choose a reviewer">
                 {reviews.map((r, i) => (
-                  <li key={r.name}>
+                  <li key={r.id}>
                     <button type="button" aria-pressed={i === 0} data-review={i}>{r.name}</button>
                   </li>
                 ))}
@@ -324,27 +275,15 @@ export default function Home() {
             </div>
             <div className="quote-wrap" aria-live="polite">
               {reviews.map((r, i) => (
-                <figure key={r.name} className="quote" data-quote={i} hidden={i !== 0}>
-                  <blockquote><p>&ldquo;{r.quote}&rdquo;</p></blockquote>
+                <figure key={r.id} className="quote" data-quote={i} hidden={i !== 0}>
+                  <blockquote><p>&ldquo;{r.homeQuote}&rdquo;</p></blockquote>
                   <figcaption>{r.name}, Google review, {r.when}</figcaption>
                 </figure>
               ))}
             </div>
             <div className="reels">
-              <h3 className="reels-title">Video reviews</h3>
-              <ul className="reel-row">
-                {reels.map((r) => (
-                  <li key={r.name} className="reel">
-                    <a href={r.video} className="reel-btn" data-reel={r.video} aria-label={`Play video review from ${r.name}`}>
-                      <Image src={r.thumb} width={480} height={680} alt="" sizes="(max-width: 600px) 60vw, 20vw" />
-                      <span className="reel-play" aria-hidden="true">
-                        <svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" /></svg>
-                      </span>
-                    </a>
-                    <p className="reel-name">{r.name}</p>
-                  </li>
-                ))}
-              </ul>
+              {reels.length > 0 && <h3 className="reels-title">Video reviews</h3>}
+              <VideoStories items={reels} />
               <a className="text-link" href="/testimonials">Read all testimonials</a>
             </div>
           </div>

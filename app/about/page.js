@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Shell from '../components/Shell';
-import { services, moreCapabilities, brands, testimonials } from '../content';
+import { moreCapabilities, brands } from '../content';
+import { getReviews, getServices } from '../../lib/site';
 
 export const metadata = {
   title: 'About us',
@@ -8,13 +9,16 @@ export const metadata = {
   alternates: { canonical: '/about' },
 };
 
-const schedule = [
-  ...services.map((s, i) => ({ code: `S ${String(i + 1).padStart(2, '0')}`, name: s.name, text: s.text, href: s.href })),
-  ...moreCapabilities.map((name) => ({ code: 'On request', name })),
-];
-const quote = testimonials.find((t) => t.name === 'Artistic World Of Leather');
+const COUNT = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 
-export default function About() {
+export default async function About() {
+  const [services, reviews] = await Promise.all([getServices(), getReviews()]);
+  const schedule = [
+    ...services.map((s, i) => ({ code: `S ${String(i + 1).padStart(2, '0')}`, name: s.name, text: s.text, href: s.href })),
+    ...moreCapabilities.map((name) => ({ code: 'On request', name })),
+  ];
+  const quote = reviews.find((r) => r.name === 'Artistic World Of Leather') || reviews[0];
+
   return (
     <Shell current="about" className="about-page">
       {/* Hero: a drawing revision. "services" is struck out and replaced on load. */}
@@ -45,7 +49,7 @@ export default function About() {
       </section>
 
       {/* Two statements joined by a dimension line that draws as you scroll */}
-      <section className="ab-elev" aria-label="What we stand for" data-scrub data-start="0.9" data-end="0.35">
+      <section className="ab-elev deep" aria-label="What we stand for" data-scrub data-start="0.9" data-end="0.35">
         <div className="wrap grid">
           <div className="ab-block ab-block-a">
             <h2>Empowering businesses with digital excellence</h2>
@@ -64,7 +68,7 @@ export default function About() {
         <div className="wrap grid">
           <div className="sched-head">
             <h2 className="section-title" id="sched-title">What we take on</h2>
-            <p>Everything we take on, under one roof. The first six each have their own sheet.</p>
+            <p>Everything we take on, under one roof. The first {COUNT[services.length] || services.length} each have their own sheet.</p>
           </div>
           <table className="sched">
             <thead>
@@ -100,10 +104,10 @@ export default function About() {
 
       <section className="ab-close" aria-label="Get in touch">
         <div className="wrap grid">
-          <figure className="ab-quote">
+          {quote && <figure className="ab-quote">
             <blockquote><p>&ldquo;{quote.quote}&rdquo;</p></blockquote>
             <figcaption>{quote.name}, Google review</figcaption>
-          </figure>
+          </figure>}
           <div className="ab-cta">
             <a className="btn btn-ink" href="/contact">Start a project</a>
             <a className="text-link" href="/work">See our work</a>

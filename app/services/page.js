@@ -1,6 +1,7 @@
 import Shell from '../components/Shell';
 import { Sketch } from '../components/Sketches';
-import { services, serviceDetails, moreCapabilities } from '../content';
+import { moreCapabilities } from '../content';
+import { getServices } from '../../lib/site';
 
 export const metadata = {
   title: 'Services',
@@ -10,7 +11,8 @@ export const metadata = {
 
 const code = (i) => `S ${String(i + 1).padStart(2, '0')}`;
 
-export default function Services() {
+export default async function Services() {
+  const services = await getServices();
   return (
     <Shell current="services" className="svc-page">
       <section className="si-head" aria-labelledby="si-title">
@@ -30,22 +32,22 @@ export default function Services() {
             <div className="sheet-copy">
               <p className="sheet-code" aria-hidden="true">{code(i)}</p>
               <h2 className="sheet-name"><a href={s.href}>{s.name}</a></h2>
-              <p className="sheet-sub">{serviceDetails[s.id].title}</p>
+              <p className="sheet-sub">{s.title}</p>
               <p className="sheet-text">{s.text}</p>
-              <p className="sheet-scope">{serviceDetails[s.id].scope.join(', ')}</p>
+              <p className="sheet-scope">{s.scope.join(', ')}</p>
               <a className="btn btn-ink" href={s.href} aria-label={`Open the ${s.name.toLowerCase()} sheet`}>Open the sheet</a>
             </div>
             <figure className="sheet-fig" aria-hidden="true">
               <span className="crop c1"></span><span className="crop c2"></span>
               <span className="crop c3"></span><span className="crop c4"></span>
-              <Sketch id={s.id} />
+              <Sketch id={s.sketch} />
               <figcaption className="sketch-cap">sheet {code(i)} of {String(services.length).padStart(2, '0')}</figcaption>
             </figure>
           </li>
         ))}
       </ol>
 
-      <section className="si-more" aria-labelledby="more-title">
+      <section className="si-more deep" aria-labelledby="more-title">
         <div className="wrap grid">
           <h2 id="more-title" className="section-title">Also from our studio</h2>
           <p className="si-more-list">{moreCapabilities.join(' / ')}</p>

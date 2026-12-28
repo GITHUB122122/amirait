@@ -52,47 +52,68 @@ export default function Interactions() {
     const stage = $('[data-stage]');
     const range = $('[data-reveal]');
     const tag = $('[data-tag]');
+    const xhair = $('[data-xhair]');
+    const xread = $('[data-xread]');
+    let cross = null;
+    const readCross = () => {
+      if (!cross) return;
+      xread.textContent = `x ${pad(cross.x)}  y ${pad(cross.y)}  ${cross.at < hero.shown ? 'built' : 'plan'}`;
+    };
     const hero = { user: 0.58, scroll: 0, shown: 0.58 };
+    let moveTimer = 0;
     const paint = () => {
       const v = clamp(hero.user + (1 - hero.user) * hero.scroll);
+      if (Math.abs(v - hero.shown) > 0.0005) { // the divider lights up only while it moves
+        stage.classList.add('is-moving');
+        clearTimeout(moveTimer);
+        moveTimer = setTimeout(() => stage.classList.remove('is-moving'), 220);
+      }
       hero.shown = v;
       stage.style.setProperty('--reveal', v.toFixed(4));
       range.value = String(Math.round(hero.user * 100));
       const built = v > 0.995;
       stage.classList.toggle('is-built', built);
+      readCross(); // the divider can pass a still pointer
       tag.textContent = built ? 'Built' : `${Math.round(v * 100)}% built`;
     };
+    off.push(() => clearTimeout(moveTimer));
     let dragging = false;
+    let touchX = null; // a touch only takes the handle once it moves sideways, so scrolling is left alone
     let intro = null;
     const fromPointer = (e) => {
       const r = stage.getBoundingClientRect();
       hero.user = clamp((e.clientX - r.left) / r.width);
       paint();
     };
-    on(stage, 'pointerdown', (e) => {
-      if (e.target === range) return;
+    const startDrag = (e) => {
       dragging = true;
       intro?.kill();
       stage.classList.add('is-dragging');
       stage.setPointerCapture(e.pointerId);
       fromPointer(e);
+    };
+    on(stage, 'pointerdown', (e) => {
+      if (e.target === range || e.button !== 0 || e.target.closest('a')) return;
+      if (e.pointerType === 'touch') touchX = e.clientX;
+      else startDrag(e);
     });
-    const xhair = $('[data-xhair]');
-    const xread = $('[data-xread]');
     on(stage, 'pointermove', (e) => {
       if (dragging) fromPointer(e);
+      else if (touchX !== null && Math.abs(e.clientX - touchX) > 8) startDrag(e);
       if (!fine) return;
       const r = stage.getBoundingClientRect();
       const x = e.clientX - r.left;
       const y = e.clientY - r.top;
       xhair.style.setProperty('--x', `${x}px`);
       xhair.style.setProperty('--y', `${y}px`);
-      xread.textContent = `x ${pad(x)}  y ${pad(y)}  ${x / r.width < hero.shown ? 'built' : 'plan'}`;
+      cross = { x, y, at: x / r.width };
+      readCross();
     });
     on(stage, 'pointerenter', () => fine && stage.classList.add('is-hover'));
     on(stage, 'pointerleave', () => stage.classList.remove('is-hover'));
     const endDrag = () => {
       dragging = false;
+      touchX = null;
       stage.classList.remove('is-dragging');
     };
     on(stage, 'pointerup', endDrag);
@@ -107,7 +128,7 @@ export default function Interactions() {
     /* Reduced motion: scrolling still completes the build, with no movement */
     if (reduce) {
       on(window, 'scroll', () => {
-        hero.scroll = clamp(scrollY / ($('[data-hero]').offsetHeight * 0.45));
+        hero.scroll = clamp(scrollY / ($('[data-hero]').offsetHeight * 0.15));
         paint();
       }, { passive: true });
     }
@@ -153,76 +174,6 @@ export default function Interactions() {
       setIndex(best);
     }, { passive: true });
 
-    /* ---------- Hero exit: project fan drives the large preview ---------- */
-    const fanEl = $('[data-fan]');
-    const fanBtns = $$('[data-fan-index]');
-    const exitImgs = $$('.exit-img');
-    const exitPanel = $('[data-exit-panel]');
-    const exitMeta = $('[data-exit-meta]');
-    const exitTitle = $('[data-exit-title]');
-    const exitText = $('[data-exit-text]');
-    const exitLink = $('[data-exit-link]');
-    const exitDim = $('[data-exit-dim]');
-    let fanIndex = fanBtns.findIndex((b) => b.getAttribute('aria-selected') === 'true');
-    let swapTimer = 0;
-    const selectProject = (i, focus = false) => {
-      const n = fanBtns.length;
-      i = (i + n) % n;
-      if (focus) fanBtns[i].focus();
-      if (i === fanIndex) return;
-      fanIndex = i;
-      const b = fanBtns[i];
-      fanBtns.forEach((o, j) => {
-        o.setAttribute('aria-selected', String(j === i));
-        o.tabIndex = j === i ? 0 : -1;
-      });
-      exitImgs.forEach((img, j) => {
-        img.classList.toggle('is-on', j === i);
-        img.alt = j === i ? img.dataset.alt : '';
-      });
-      exitPanel.setAttribute('aria-labelledby', b.id);
-      exitLink.setAttribute('href', b.dataset.href);
-      clearTimeout(swapTimer);
-      exitMeta.classList.add('is-swap');
-      swapTimer = setTimeout(() => {
-        exitTitle.textContent = b.dataset.client;
-        exitText.textContent = b.dataset.text;
-        exitDim.textContent = b.dataset.dim;
-        exitMeta.classList.remove('is-swap');
-      }, reduce ? 0 : 180);
-    };
-    fanBtns.forEach((b, i) => on(b, 'click', () => selectProject(i)));
-    on(fanEl, 'keydown', (e) => {
-      const map = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-      if (e.key in map) selectProject(fanIndex + map[e.key], true);
-      else if (e.key === 'Home') selectProject(0, true);
-      else if (e.key === 'End') selectProject(fanBtns.length - 1, true);
-      else return;
-      e.preventDefault();
-    });
-    // Swipe on the preview or the fan to step through projects.
-    let touch = null;
-    [exitPanel, fanEl].forEach((el) => {
-      on(el, 'touchstart', (e) => { const t = e.touches[0]; touch = { x: t.clientX, y: t.clientY, axis: null }; }, { passive: true });
-      // Once a gesture reads as horizontal, claim it so the browser's swipe back gesture does not fire.
-      on(el, 'touchmove', (e) => {
-        if (!touch) return;
-        const t = e.touches[0];
-        const dx = Math.abs(t.clientX - touch.x);
-        const dy = Math.abs(t.clientY - touch.y);
-        if (!touch.axis && dx + dy > 8) touch.axis = dx > dy ? 'x' : 'y';
-        if (touch.axis === 'x' && e.cancelable) e.preventDefault();
-      }, { passive: false });
-      on(el, 'touchend', (e) => {
-        if (!touch) return;
-        const t = e.changedTouches[0];
-        const dx = t.clientX - touch.x;
-        const dy = t.clientY - touch.y;
-        touch = null;
-        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) selectProject(fanIndex + (dx < 0 ? 1 : -1));
-      });
-    });
-
     /* ---------- AI network ---------- */
     const aiBtns = $$('[data-ai-btn]');
     const aiNodes = $$('[data-ai-node]');
@@ -254,27 +205,13 @@ export default function Interactions() {
     }
     off.push(() => clearInterval(aiTimer));
 
-    /* ---------- Reviews: reviewer picker and video reels ---------- */
+    /* ---------- Reviews: reviewer picker ---------- */
     const rBtns = $$('[data-review]');
     const quotes = $$('[data-quote]');
     rBtns.forEach((b) =>
       on(b, 'click', () => {
         rBtns.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
         quotes.forEach((q) => (q.hidden = q.dataset.quote !== b.dataset.review));
-      })
-    );
-    $$('[data-reel]').forEach((a) =>
-      on(a, 'click', (e) => {
-        e.preventDefault();
-        $$('.reel video').forEach((v) => v.pause());
-        const v = document.createElement('video');
-        v.src = a.dataset.reel;
-        v.controls = true;
-        v.autoplay = true;
-        v.playsInline = true;
-        v.setAttribute('aria-label', a.getAttribute('aria-label').replace('Play ', ''));
-        a.replaceWith(v);
-        v.focus();
       })
     );
 
@@ -355,39 +292,29 @@ export default function Interactions() {
         }
         const mm = gsap.matchMedia();
 
-        /* Hero: scrolling finishes the build (desktop pins briefly, phones scrub in place).
-           Then one project preview opens like an aperture and hands over to About. */
+        /* Hero: a brief pin while scrolling finishes the build, then a hold on the finished canvas
+           before About. If the hero is taller than the screen, it first scrolls up as far as the headline allows. */
+        const pinStart = () => {
+          const el = $('[data-hero]');
+          const overflow = el.offsetTop + el.offsetHeight - innerHeight;
+          const room = parseFloat(getComputedStyle($('.layer-build .wrap')).paddingTop) - 8;
+          return clamp(overflow, 0, room);
+        };
         const heroSequence = (isPhone) => {
           gsap.timeline({
             defaults: { ease: 'none' },
             scrollTrigger: {
               trigger: '[data-hero]',
-              start: 0,
-              end: isPhone ? '+=260' : () => `+=${Math.round(innerHeight * 0.6)}`,
-              pin: isPhone ? false : '[data-hero]',
+              start: pinStart,
+              end: () => `+=${Math.round(innerHeight * (isPhone ? 0.5 : 0.75))}`,
+              pin: true,
               scrub: isPhone ? 0.5 : 0.8,
               invalidateOnRefresh: true,
             },
           })
             .to(hero, { scroll: 1, duration: 3, onUpdate: paint })
-            .to({}, { duration: 0.6 });
+            .to({}, { duration: 1.4 });
 
-          const sheet = $('[data-exit-sheet]');
-          gsap.timeline({
-            defaults: { ease: 'none' },
-            scrollTrigger: { trigger: '[data-exit]', start: 'top 92%', end: isPhone ? 'center 60%' : 'center 55%', scrub: 0.7 },
-          })
-            .fromTo(sheet, { clipPath: 'inset(18% 26% 18% 26%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power2.inOut' }, 0)
-            .fromTo('[data-exit-stack]', { scale: 1.18 }, { scale: 1, duration: 1, ease: 'power2.out' }, 0)
-            .fromTo('[data-exit-side]', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35 }, 0.6)
-            .fromTo('.exit-dim', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.7);
-
-          gsap.timeline({
-            defaults: { ease: 'none' },
-            scrollTrigger: { trigger: '#about', start: 'top bottom', end: 'top 35%', scrub: 0.6 },
-          })
-            .to('.exit-figure', { y: isPhone ? -24 : -56, duration: 1 }, 0)
-            .fromTo('[data-about-rule]', { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0);
         };
         mm.add('(min-width: 601px)', () => heroSequence(false));
         mm.add('(max-width: 600px)', () => heroSequence(true));
@@ -395,6 +322,7 @@ export default function Interactions() {
         /* Work: pinned horizontal drafting board */
         mm.add('(min-width: 901px)', () => {
           const track = $('[data-track]');
+          if (!track) return; // no published projects
           const vp = $('[data-work-viewport]');
           const distance = () => Math.max(0, track.scrollWidth - vp.clientWidth);
           const slide = gsap.to(track, {

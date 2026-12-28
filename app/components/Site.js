@@ -179,22 +179,6 @@ export default function Site() {
       );
     }
 
-    /* ---------- Video reviews: load the video only when asked ---------- */
-    $$('[data-reel]').forEach((a) =>
-      on(a, 'click', (e) => {
-        e.preventDefault();
-        $$('.reel video').forEach((v) => v.pause());
-        const v = document.createElement('video');
-        v.src = a.dataset.reel;
-        v.controls = true;
-        v.autoplay = true;
-        v.playsInline = true;
-        v.setAttribute('aria-label', a.getAttribute('aria-label').replace('Play ', ''));
-        a.replaceWith(v);
-        v.focus();
-      })
-    );
-
     /* ---------- Contact form ---------- */
     const form = $('[data-form]');
     if (form) {
